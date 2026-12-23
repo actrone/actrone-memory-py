@@ -17,6 +17,9 @@ from actrone_memory.integrations._context import BaseActroneMemory
 class ActronePydanticAIMemory(BaseActroneMemory):
     """Governed memory for a Pydantic AI ``Agent`` via a dynamic system prompt.
 
+    The ``pydantic_ai`` extra installs ``pydantic-ai-slim``. Add your model provider's own extra,
+    such as ``pydantic-ai-slim[openai]`` for the model below.
+
     Usage::
 
         from pydantic_ai import Agent, RunContext

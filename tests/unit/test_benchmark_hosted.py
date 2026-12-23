@@ -80,7 +80,7 @@ async def test_runs_the_bundled_harness() -> None:
 
 async def test_retries_a_throttle_and_refuses_a_bad_key(monkeypatch: pytest.MonkeyPatch) -> None:
     # No real waiting in tests: the backoff is tenacity's, so the test takes it to zero.
-    monkeypatch.setattr(ActroneHostedMemory._call.retry, "wait", wait_none())  # type: ignore[attr-defined]  # tenacity attaches .retry
+    monkeypatch.setattr(ActroneHostedMemory._call.retry, "wait", wait_none())  # type: ignore[attr-defined, unused-ignore]  # tenacity attaches .retry
     fake = FakeHosted(fail_first=2, status=429)
     hosted = adapter(fake)
     assert await hosted.inject_memory("c", "x") == "m1"

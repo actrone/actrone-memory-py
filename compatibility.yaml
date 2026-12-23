@@ -161,7 +161,7 @@ frameworks:
       - "agents:Runner.run(starting_agent, input)"
   pydantic_ai:
     extra: pydantic_ai
-    packages: [pydantic-ai]
+    packages: [pydantic-ai-slim]
     # Releases before 1.32 import `opentelemetry._events`, which current OpenTelemetry
     # removed, so they fail to import today.
     floor: "1.32"

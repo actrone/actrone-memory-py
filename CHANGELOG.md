@@ -8,6 +8,19 @@ All notable changes to `actrone-memory` follow [Semantic Versioning](https://sem
 
 ## [0.4.0] - 2026-12-23
 
+### Removed
+
+- **A retry around OpenAI embeddings that never ran.** The errors it watched for were wrapped before
+  it saw them. The `openai` client's own two retries did the work, and still do.
+
+### Changed
+
+- **The `openai` extra allows `openai` 3.x** (`>=1.30,<4`). The old cap held anyone who also used
+  Pydantic AI on a release with known vulnerabilities.
+- **The `pydantic_ai` extra installs `pydantic-ai-slim`.** The adapter imports nothing from Pydantic
+  AI. If you relied on the extra to install a model provider, add `pydantic-ai-slim[openai]` (or your
+  provider's extra).
+
 ### Added
 
 - **A `Reranker` protocol.** `MemoryManager(reranker=...)` and `MemoryManager.create(reranker=...)` take any
