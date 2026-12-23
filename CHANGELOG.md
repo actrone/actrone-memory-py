@@ -6,6 +6,8 @@ All notable changes to `actrone-memory` follow [Semantic Versioning](https://sem
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
 ### Added
 
 - **A `Reranker` protocol.** `MemoryManager(reranker=...)` and `MemoryManager.create(reranker=...)` take any
