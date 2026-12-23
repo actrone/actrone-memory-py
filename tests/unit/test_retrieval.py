@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -175,3 +175,32 @@ def test_hybrid_rank_stays_quiet_when_some_candidates_simply_miss_the_threshold(
         )
         == []
     )
+
+
+@pytest.mark.parametrize("query_text", ["refund window", None])
+@pytest.mark.parametrize("step_ms", [0, 1])
+def test_hybrid_rank_does_not_depend_on_clock_resolution(
+    query_text: str | None, step_ms: int
+) -> None:
+    """Memories written together rank the same whether or not the clock ticked between them.
+
+    ``step_ms=0`` is a coarse clock (every write lands in one tick), ``1`` a fine one. Either way
+    the later write wins a tie.
+    """
+    start = datetime.now(UTC)
+    entries = [
+        _entry(mid, "the refund window is thirty days", [1.0, 0.0]).model_copy(
+            update={"timestamp": start + timedelta(milliseconds=i * step_ms)}
+        )
+        for i, mid in enumerate(["first", "second", "third"])
+    ]
+    ranked = hybrid_rank(
+        entries,
+        [1.0, 0.0],
+        query_text,
+        threshold=0.5,
+        relevance_weight=0.7,
+        recency_weight=0.3,
+        limit=3,
+    )
+    assert [e.id for e in ranked] == ["third", "second", "first"]

@@ -185,7 +185,12 @@ def hybrid_rank(
     eligible: list[tuple[float, MemoryEntry]] = []
     recency: dict[str, float] = {}
     missing_embeddings = 0
-    for entry in entries:
+    # Newest first, the later write first when two share a timestamp. Every channel below sorts
+    # stably, so each one breaks its ties in this order. Without it the ranking depended on
+    # whether the clock happened to tick between two writes.
+    newest_first = list(reversed(entries))
+    newest_first.sort(key=lambda e: e.timestamp, reverse=True)
+    for entry in newest_first:
         if entry.embedding is None:
             missing_embeddings += 1
             continue

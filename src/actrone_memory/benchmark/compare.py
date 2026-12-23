@@ -44,7 +44,7 @@ async def run_comparison(
         outcomes: list[QueryOutcome] = []
         for case in cases:
             id_map: dict[str, str] = {}
-            for item in case.memories:
+            for item in [*case.memories, *case.distractors]:
                 stored = await system.inject_memory(case.agent_id, item.content)
                 id_map[item.id] = stored
             for query in case.queries:

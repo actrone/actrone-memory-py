@@ -22,6 +22,14 @@ All notable changes to `actrone-memory` follow [Semantic Versioning](https://sem
 - **An Actrone export loads as `MemoryEntry`.** A test holds the hosted export format to this library's
   entry: the same fields and the same four sensitivity tags.
 
+### Fixed
+
+- **Recall no longer depends on the machine's clock.** Long-term memories that tied on a ranking signal
+  came back oldest first when they were written within one clock tick and in mixed order otherwise, so
+  the same calls could return different results from run to run. The later write now wins a tie.
+- **The bundled benchmark gives the same figures on every run**, and its comparison with the recency
+  baseline now seeds the distractors, as the headline evaluation always did.
+
 ## [0.3.0] - 2026-10-17
 
 ### Added
