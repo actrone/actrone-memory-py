@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import threading
 import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 import pytest
@@ -11,7 +13,11 @@ from tenacity import wait_none
 
 from actrone_memory.benchmark.compare import MemorySystem, run_comparison
 from actrone_memory.benchmark.dataset import DEFAULT_DATASET
-from actrone_memory.benchmark.hosted import ActroneHostedMemory, HostedMemoryError
+from actrone_memory.benchmark.hosted import (
+    ActroneHostedMemory,
+    HostedMemoryError,
+    _urllib_transport,
+)
 
 
 class FakeHosted:
@@ -93,3 +99,26 @@ def test_needs_https_a_key_and_an_agent(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.delenv("ACTRONE_API_KEY", raising=False)
     with pytest.raises(ValueError, match="ACTRONE_API_KEY"):
         ActroneHostedMemory.from_env()
+
+
+@pytest.mark.parametrize(("status", "body"), [(200, b'{"ok": true}'), (404, b"no such agent")])
+def test_the_default_transport_returns_status_and_body(status: int, body: bytes) -> None:
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(status)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format: str, *args: Any) -> None:
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            url = f"http://127.0.0.1:{server.server_address[1]}/"
+            assert _urllib_transport(urllib.request.Request(url), 5.0) == (status, body)
+        finally:
+            server.shutdown()
+            thread.join(timeout=5.0)
