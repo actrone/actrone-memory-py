@@ -52,7 +52,7 @@ class _RetryableError(RuntimeError):
 
 def _urllib_transport(req: urllib.request.Request, timeout: float) -> tuple[int, bytes]:
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - https base URL, checked below
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310  # nosec B310 - scheme checked in __post_init__
             return resp.status, resp.read()
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read()
