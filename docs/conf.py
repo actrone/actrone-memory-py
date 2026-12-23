@@ -28,6 +28,9 @@ autosummary_generate = True
 autodoc_typehints = "description"
 autodoc_member_order = "bysource"
 autodoc_default_options = {"members": True, "undoc-members": False, "show-inheritance": True}
+# The store modules import their backend at module level, and the docs environment holds only the base
+# package and the docs tools. Without these, the Redis and Qdrant stores are missing from the reference.
+autodoc_mock_imports = ["httpx", "qdrant_client", "redis"]
 napoleon_google_docstring = True
 napoleon_numpy_docstring = True
 intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
